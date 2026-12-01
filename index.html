@@ -153,10 +153,14 @@
       <div class="field">
         <label for="parcelas">Parcelas</label>
         <select id="parcelas">
+          <option value="1">À vista</option>
           <option value="2">2x</option><option value="3">3x</option><option value="4">4x</option>
           <option value="5">5x</option><option value="6">6x</option><option value="7">7x</option>
           <option value="8">8x</option><option value="9">9x</option><option value="10">10x</option>
           <option value="11">11x</option><option value="12" selected>12x</option>
+          <option value="13">13x</option><option value="14">14x</option><option value="15">15x</option>
+          <option value="16">16x</option><option value="17">17x</option><option value="18">18x</option>
+          <option value="19">19x</option><option value="20">20x</option><option value="21">21x</option>
         </select>
       </div>
     </div>
@@ -220,10 +224,11 @@
 <div class="toast" id="toast">Valor copiado</div>
 
 <script>
+// 1 = crédito à vista (7%). 13x a 21x seguem a progressão média de 7x a 12x de cada bandeira.
 const taxas={
-  master:{2:7.39,3:8.17,4:8.94,5:9.73,6:10.52,7:11.55,8:12.36,9:13.16,10:13.96,11:14.79,12:15.52},
-  elo:{2:8.14,3:8.92,4:9.69,5:10.48,6:11.27,7:12.60,8:13.41,9:14.21,10:15.01,11:15.90,12:16.71},
-  demais:{2:8.96,3:9.74,4:10.51,5:11.30,6:12.09,7:13.42,8:14.23,9:15.03,10:15.83,11:16.95,12:18.07}
+  master:{1:7.00,2:7.39,3:8.17,4:8.94,5:9.73,6:10.52,7:11.55,8:12.36,9:13.16,10:13.96,11:14.79,12:15.52,13:16.31,14:17.11,15:17.90,16:18.70,17:19.49,18:20.28,19:21.08,20:21.87,21:22.67},
+  elo:{1:7.00,2:8.14,3:8.92,4:9.69,5:10.48,6:11.27,7:12.60,8:13.41,9:14.21,10:15.01,11:15.90,12:16.71,13:17.53,14:18.35,15:19.18,16:20.00,17:20.82,18:21.64,19:22.46,20:23.29,21:24.11},
+  demais:{1:7.00,2:8.96,3:9.74,4:10.51,5:11.30,6:12.09,7:13.42,8:14.23,9:15.03,10:15.83,11:16.95,12:18.07,13:19.00,14:19.93,15:20.86,16:21.79,17:22.72,18:23.65,19:24.58,20:25.51,21:26.44}
 };
 const nomes={master:'Master / Visa',elo:'Elo',demais:'Demais bandeiras'};
 const $=id=>document.getElementById(id);
@@ -231,6 +236,7 @@ let modo='receber';
 let atual={principal:0,liquido:0,taxaValor:0,taxaPct:0,bruto:0};
 
 function moeda(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function rotuloParcelas(p){return Number(p)===1?'À vista':p+'x'}
 function valorCampo(el){const d=el.value.replace(/\D/g,'');return d?Number(d)/100:0}
 function formatar(el){
   const d=el.value.replace(/\D/g,'');
@@ -259,7 +265,7 @@ function calcular(){
   $('taxa').textContent=pct.toFixed(2).replace('.',',')+'%';
   $('taxaValor').textContent=moeda(tv);
   $('liquido').textContent=moeda(liq);
-  $('parcela').textContent=p+'x de '+moeda(bruto/p);
+  $('parcela').textContent=p===1?'À vista: '+moeda(bruto):p+'x de '+moeda(bruto/p);
 }
 function trocar(novo){
   modo=novo;const rec=novo==='receber';
@@ -288,7 +294,7 @@ function renderHistorico(){
   box.innerHTML=h.map(item=>`
     <div class="history-item">
       <div>
-        <div class="history-main">${item.modo==='receber'?'Receber líquido':'Valor passado'} • ${item.bandeira} • ${item.parcelas}x</div>
+        <div class="history-main">${item.modo==='receber'?'Receber líquido':'Valor passado'} • ${item.bandeira} • ${rotuloParcelas(item.parcelas)}</div>
         <div class="history-sub">${item.data}</div>
       </div>
       <div class="history-value">${item.resultado}</div>
